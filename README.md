@@ -12,7 +12,7 @@ Sistema de transferencias bancarias con microservicios, desplegado en AWS con fo
 
 ## Mi aporte
 
-Mi rol fue Cloud Security Engineer y además trabajé en el desarrollo y el despliegue del sistema.
+Mi rol formal fue Cloud Security Engineer, y además me encargué del desarrollo y el despliegue del sistema.
 
 - **Red y accesos:** VPC con 4 subredes, una sola entrada pública, base de datos sin ruta a Internet y roles IAM de privilegio mínimo, sin access keys en las máquinas.
 - **Secretos:** generados al azar en SSM Parameter Store y cifrados con KMS. Gitleaks revisa cada push.
