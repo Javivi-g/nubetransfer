@@ -6,7 +6,9 @@ Sistema de transferencias bancarias con microservicios, desplegado en AWS con fo
 
 ![Página principal de NubeTransfer](docs/img/app-cuentas.png)
 
-> Proyecto académico en equipo de 4 personas para el curso Cloud Banking Lab de la UTEM (diciembre de 2026). Todas las cuentas y montos son ficticios. El entorno de AWS se eliminó al terminar el curso, pero el sistema se puede [ejecutar en local](#ejecutar-en-local).
+> Proyecto académico del ramo Computación en la Nube de la UTEM (diciembre de 2026), realizado en un equipo de 4: Vicente Campos (gestión del proyecto), Ian Tseng, Felipe Poblete y Javier Guerra. Estuve a cargo del desarrollo técnico y del despliegue. Esta es mi versión ordenada del repositorio original.
+
+Todas las cuentas y montos son ficticios. El entorno de AWS se eliminó al terminar el curso, pero el sistema se puede ejecutar en local.
 
 ## Mi aporte
 
