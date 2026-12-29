@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NubeTransfer</title>
+<style>
+  :root {
+    --azul:#4f46e5; --azul-osc:#4338ca; --azul-claro:#eef2ff; --navy:#0f172a; --navy-2:#1e293b;
+    --verde:#047857; --verde-claro:#ecfdf5; --verde-borde:#a7f3d0;
+    --rojo:#be123c; --rojo-claro:#fff1f2; --rojo-borde:#fecdd3;
+    --ambar:#b45309; --ambar-claro:#fffbeb; --ambar-borde:#fde68a;
+    --gris:#f1f5f9; --borde:#e2e8f0; --texto:#0f172a; --suave:#64748b;
+    --mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:15px; color:var(--texto); background:#f5f7fb; }
+  header { background:#fff; border-bottom:1px solid var(--borde); position:sticky; top:0; z-index:5; }
+  .cab { max-width:1200px; margin:0 auto; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .marca { display:flex; align-items:center; gap:12px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:var(--azul); color:#fff; display:grid; place-items:center; font-weight:800; font-size:15px; letter-spacing:-.5px; }
+  header h1 { margin:0; font-size:21px; font-weight:700; letter-spacing:-.3px; }
+  header h1 span { color:var(--azul); }
+  header p { margin:3px 0 0; font-family:var(--mono); font-size:11.5px; color:var(--suave); letter-spacing:.3px; }
+  .servicios { display:flex; gap:8px; flex-wrap:wrap; font-size:12.5px; }
+  .servicios span { padding:6px 12px; border-radius:8px; background:#fff; border:1px solid var(--borde); color:#334155; font-weight:600; white-space:nowrap; }
+  .servicios span::before { content:"●"; margin-right:6px; color:#94a3b8; }
+  .servicios .up { background:var(--verde-claro); border-color:var(--verde-borde); color:var(--verde); }
+  .servicios .up::before { color:#10b981; }
+  .servicios .down { background:var(--rojo-claro); border-color:var(--rojo-borde); color:var(--rojo); } .servicios .down::before { color:#f43f5e; }
+  main { max-width:1200px; margin:0 auto; padding:28px 28px 40px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  section { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:24px 26px; min-width:0; box-shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.04); }
+  section.ancho { grid-column:1 / -1; }
+  h2 { margin:0 0 4px; font-size:18px; font-weight:700; letter-spacing:-.2px; }
+  .ayuda { margin:0 0 16px; font-size:13.5px; color:var(--suave); padding-bottom:14px; border-bottom:1px solid var(--borde); }
+  label { display:block; font-size:13px; color:#334155; margin:14px 0 6px; font-weight:600; }
+  input, select { width:100%; font-size:15px; padding:11px 14px; border:1px solid var(--borde); border-radius:10px; background:#fff; color:var(--texto); }
+  input.monto { font-family:var(--mono); }
+  input:focus, select:focus { outline:3px solid #c7d2fe; border-color:var(--azul); }
+  .fila { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; } .fila > div { flex:1; min-width:160px; }
+  .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  button { font-size:14.5px; padding:11px 18px; border:0; border-radius:10px; background:var(--azul); color:#fff; cursor:pointer; font-weight:600; white-space:nowrap; box-shadow:0 1px 2px rgba(79,70,229,.25); }
+  button:hover { background:var(--azul-osc); }
+  #tEnviar { background:var(--navy); box-shadow:none; } #tEnviar:hover { background:var(--navy-2); }
+  button.sec { background:#fff; color:#334155; border:1px solid var(--borde); box-shadow:none; }
+  button.sec:hover { background:var(--gris); }
+  button.peq { font-size:12.5px; padding:6px 11px; border-radius:8px; }
+  button.peligro { background:#fff; color:var(--rojo); border:1px solid var(--rojo-borde); box-shadow:none; }
+  button.peligro:hover { background:var(--rojo-claro); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .tabla { max-height:420px; overflow:auto; border:1px solid var(--borde); border-radius:12px; margin-top:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:13px 16px; border-bottom:1px solid #eef2f7; vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:0; }
+  th { color:var(--suave); font-weight:700; font-size:11px; letter-spacing:.6px; text-transform:uppercase; background:#f8fafc; position:sticky; top:0; z-index:1; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.num { font-family:var(--mono); }
+  #listaCuentas td:nth-child(2) { font-family:var(--mono); font-size:13px; color:#334155; }
+  #listaCuentas td:nth-child(3) { font-weight:600; }
+  #listaCuentas td:first-child { color:var(--suave); font-family:var(--mono); }
+  tr.click { cursor:pointer; } tr.click:hover td { background:#f8fafc; }
+  tr.sel td { background:var(--azul-claro) !important; }
+  tr.nuevo td { background:#fefce8; font-weight:600; }
+  td.acciones { text-align:right; white-space:nowrap; } td.acciones button + button { margin-left:6px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.3px; white-space:nowrap; border:1px solid transparent; }
+  .badge::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .b-verde { background:var(--verde-claro); color:var(--verde); border-color:var(--verde-borde); }
+  .b-rojo { background:var(--rojo-claro); color:var(--rojo); border-color:var(--rojo-borde); }
+  .b-ambar { background:var(--ambar-claro); color:var(--ambar); border-color:var(--ambar-borde); }
+  .b-gris { background:var(--gris); color:#334155; border-color:var(--borde); }
+  .caja { margin-top:16px; border-radius:12px; padding:14px 16px; border:1px solid; font-size:14px; }
+  .caja.verde { background:var(--verde-claro); border-color:var(--verde-borde); } .caja.rojo { background:var(--rojo-claro); border-color:var(--rojo-borde); }
+  .caja.ambar { background:var(--ambar-claro); border-color:var(--ambar-borde); } .caja.gris { background:#f8fafc; border-color:var(--borde); }
+  .caja b.tit { display:block; font-size:15.5px; margin-bottom:4px; } .caja p { margin:4px 0; }
+  details { margin-top:10px; font-size:13px; } summary { cursor:pointer; color:var(--suave); }
+  pre { margin:8px 0 0; padding:14px 16px; background:var(--navy); color:#a7f3d0; border:0; border-radius:12px; font-family:var(--mono); font-size:12px; white-space:pre-wrap; word-break:break-word; max-height:260px; overflow:auto; }
+  .vacio { color:var(--suave); font-size:14px; }
+  .linea { list-style:none; margin:10px 0 0; padding:0; counter-reset:paso; }
+  .linea li { position:relative; padding:10px 12px 10px 46px; margin-bottom:8px; background:#fff; border:1px solid var(--borde); border-radius:10px; counter-increment:paso; }
+  .linea li::before { content:counter(paso); position:absolute; left:12px; top:50%; transform:translateY(-50%); width:24px; height:24px; border-radius:50%; background:var(--azul-claro); color:var(--azul); font-size:12px; font-weight:700; display:grid; place-items:center; }
+  .linea li small { color:var(--suave); margin-left:6px; font-family:var(--mono); font-size:11.5px; }
+  #detalle .resumen, #detalle table, #detalle .caja { color:var(--texto); }
+  #detalle th, #detalle td { padding:10px 10px; } #detalle td:first-child { font-family:var(--mono); font-size:12.5px; }
+  .resumen { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:6px 0 12px; }
+  .resumen .saldo { font-size:30px; font-weight:700; font-family:var(--mono); letter-spacing:-.5px; }
+  footer { max-width:1200px; margin:0 auto; padding:0 28px 30px; font-size:12.5px; color:var(--suave); }
+  @media (max-width:860px) { main { grid-template-columns:1fr; padding:18px 14px 30px; } .cab { padding:12px 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="cab">
+    <div class="marca">
+      <div class="logo">NT</div>
+      <div>
+      <h1>Nube<span>Transfer</span></h1>
+      <p>Banco Dijkstra</p>
+      </div>
+    </div>
+    <div class="servicios" title="Estado de cada componente, se revisa cada 10 segundos">
+      <span id="s-gateway">Gateway</span><span id="s-cuentas">Cuentas</span>
+      <span id="s-transferencias">Transferencias</span><span id="s-auditoria">Auditoría</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. CUENTAS -->
+  <section class="ancho">
+    <h2>Cuentas</h2>
+    <p class="ayuda">Haz clic en una cuenta para ver su saldo y sus transferencias. Las cuentas se guardan en la base de datos (Amazon RDS).</p>
+    <div class="fila">
+      <div style="flex:2"><label for="nTitular">Nombre del titular</label><input id="nTitular" placeholder="Ej: María Pérez" maxlength="100"></div>
+      <div><label for="nSaldo">Saldo inicial</label><input id="nSaldo" class="monto" inputmode="numeric" placeholder="0" value="100.000"></div>
+      <div style="flex:0"><button id="nCrear">Crear cuenta</button></div>
+    </div>
+    <div id="nRes"></div>
+    <div class="fila" style="margin-top:16px">
+      <div><input id="filtro" placeholder="Buscar por nombre o número…"></div>
+      <div style="flex:0"><button class="sec" id="recargar">Actualizar</button></div>
+    </div>
+    <div class="tabla"><table>
+      <thead><tr><th>N°</th><th>Número</th><th>Titular</th><th class="num">Saldo</th><th>Estado</th><th class="num">Acciones</th></tr></thead>
+      <tbody id="listaCuentas"><tr><td colspan="6" class="vacio">Cargando…</td></tr></tbody>
+    </table></div>
+    <div id="accionRes"></div>
+  </section>
+
+  <!-- 2. TRANSFERIR -->
+  <section>
+    <h2>Transferir</h2>
+    <p class="ayuda">El dinero sale de la cuenta de origen y llega a la de destino. Si algo falla, no se pierde dinero.</p>
+    <label for="tOrigen">Desde</label><select id="tOrigen"></select>
+    <label for="tDestino">Hacia</label><select id="tDestino"></select>
+    <label for="tMonto">Monto</label><input id="tMonto" class="monto" inputmode="numeric" value="10.000">
+    <div class="botones">
+      <button id="tEnviar">Transferir</button>
+      <button class="sec" id="tRepetir" disabled title="Envía la misma solicitud otra vez, con la misma clave">Enviar de nuevo la misma (duplicado)</button>
+    </div>
+    <div id="tRes"></div>
+  </section>
+
+  <!-- 3. DETALLE DE LA CUENTA -->
+  <section>
+    <h2>Detalle de la cuenta</h2>
+    <div id="detalle" class="vacio">Selecciona una cuenta en la tabla de arriba.</div>
+  </section>
+
+  <!-- 4. AUDITORIA -->
+  <section class="ancho">
+    <h2>Auditoría</h2>
+    <p class="ayuda">Cada transferencia publica un evento en la cola Amazon SQS; el servicio de auditoría lo recibe y lo guarda. Aquí se ven los últimos eventos de las cuentas de la lista (se actualiza solo; la última transferencia aparece resaltada).</p>
+    <div id="auditoria" class="vacio">Cargando…</div>
+  </section>
+</main>
+<footer>Proyecto Cloud Banking Lab · UTEM · Equipo Dijkstra. Todas las llamadas pasan por el gateway Nginx (entrada única) hacia los microservicios en AWS.</footer>
+
+<script>
+// Todas las llamadas van al mismo gateway Nginx que sirve esta pagina (mismo origen, sin CORS).
+const $ = (id) => document.getElementById(id);
+const miles = (n) => Math.round(Number(n)).toLocaleString("es-CL");                  // 1234567 -> "1.234.567"
+const clp = (n) => (Number(n) < 0 ? "−$" : "$") + miles(Math.abs(Number(n)));          // 1234567 -> "$1.234.567"
+const leerMonto = (el) => Number(String(el.value).replace(/\D/g, "") || 0);            // "1.234.567" -> 1234567
+const hora = (s) => s ? new Date(s).toLocaleTimeString("es-CL") : "";
+const fecha = (s) => s ? new Date(s).toLocaleString("es-CL", { dateStyle:"short", timeStyle:"short" }) : "";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const nuevaClave = () => "web-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+const COLOR = { COMPLETADA:"b-verde", ACTIVA:"b-verde", RECHAZADA:"b-rojo", BLOQUEADA:"b-rojo", REQUIERE_REVISION:"b-rojo", CERRADA:"b-gris",
+  COMPENSADA:"b-ambar", COMPENSANDO:"b-ambar", EN_VERIFICACION:"b-ambar", CREADA:"b-gris", DEBITADA:"b-gris" };
+const badge = (e) => `<span class="badge ${COLOR[e] || "b-gris"}">${esc(e)}</span>`;
+const MENSAJES = {
+  FONDOS_INSUFICIENTES:"La cuenta de origen no tiene saldo suficiente.", CUENTA_NO_EXISTE:"La cuenta no existe.",
+  MISMA_CUENTA:"La cuenta de origen y la de destino son la misma.", MONTO_INVALIDO:"El monto debe ser mayor que cero.",
+  CUENTA_BLOQUEADA:"La cuenta está bloqueada o cerrada.", IDEMPOTENCY_KEY_REUTILIZADA:"Esa clave ya se usó para otra transferencia distinta.",
+  SERVICIO_NO_DISPONIBLE:"Un servicio no responde en este momento. La transferencia quedó registrada y se completará sola cuando vuelva.",
+  DEMASIADAS_PETICIONES:"Demasiadas solicitudes seguidas (límite del gateway). Espera unos segundos.",
+  ESTADO_NO_PERMITIDO:"Esa acción no se puede hacer en el estado actual de la cuenta."
+};
+const msg = (d, status) => MENSAJES[d?.codigo] || d?.mensaje || (status ? "Error HTTP " + status : "Sin conexión con el gateway");
+
+async function api(metodo, ruta, cuerpo, cabeceras) {
+  const op = { method: metodo, headers: Object.assign({}, cabeceras) };
+  if (cuerpo !== undefined) { op.headers["Content-Type"] = "application/json"; op.body = JSON.stringify(cuerpo); }
+  try {
+    const t0 = performance.now();
+    const r = await fetch(ruta, op);
+    let datos; try { datos = await r.json(); } catch { datos = null; }
+    return { status:r.status, ok:r.ok, datos, ms:Math.round(performance.now() - t0),
+             repetida:r.headers.get("Idempotent-Replayed") === "true", correlationId:r.headers.get("X-Correlation-Id") };
+  } catch (e) { return { status:0, ok:false, datos:null, ms:0 }; }
+}
+const tecnico = (r) => `<details><summary>Detalle técnico (HTTP ${r.status}${r.ms ? ", " + r.ms + " ms" : ""})</summary><pre>${esc(
+  (r.correlationId ? "X-Correlation-Id: " + r.correlationId + "\n" : "") + (r.repetida ? "Idempotent-Replayed: true\n" : "") + JSON.stringify(r.datos, null, 2))}</pre></details>`;
+const caja = (color, titulo, cuerpo) => `<div class="caja ${color}"><b class="tit">${titulo}</b>${cuerpo || ""}</div>`;
+
+// Montos: se escriben solo los numeros y el punto de miles se agrega solo
+document.querySelectorAll("input.monto").forEach((el) => el.addEventListener("input", () => {
+  const n = el.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  el.value = n ? miles(n) : "";
+}));
+
+// ---------------------------------------------------------------- estado de los servicios
+let cuentasAbajoAntes = false;
+async function revisarServicios() {
+  const marca = (id, up) => { $(id).className = up ? "up" : "down"; };
+  const [g, c, t, a] = await Promise.all([api("GET", "/health"), api("GET", "/cuentas/1/saldo"),
+    api("GET", "/transferencias/00000000-0000-0000-0000-000000000000"), api("GET", "/auditoria/eventos?transferId=00000000-0000-0000-0000-000000000000")]);
+  const cuentasArriba = c.status === 200 || c.status === 404;
+  marca("s-gateway", g.ok); marca("s-cuentas", cuentasArriba);
+  if (cuentasArriba && cuentasAbajoAntes) { await cargarCuentas(); if (seleccionada) verDetalle(seleccionada); }
+  cuentasAbajoAntes = !cuentasArriba;
+  marca("s-transferencias", t.status === 404 || t.status === 200); marca("s-auditoria", a.ok);
+}
+
+// ---------------------------------------------------------------- cuentas
+let cuentas = [], seleccionada = null;
+const etiqueta = (c) => `${c.numero} · ${c.titular} · ${clp(c.saldo)}${c.estado !== "ACTIVA" ? " (" + c.estado + ")" : ""}`;
+
+async function cargarCuentas() {
+  const r = await api("GET", "/cuentas");
+  if (!r.ok) { $("listaCuentas").innerHTML = `<tr><td colspan="6" class="vacio">${esc(msg(r.datos, r.status))}</td></tr>`; return; }
+  cuentas = r.datos;
+  pintarCuentas(); pintarSelectores();
+  if (seleccionada && !cuentas.some((c) => c.id === seleccionada)) { seleccionada = null; $("detalle").innerHTML = `<span class="vacio">Selecciona una cuenta en la tabla de arriba.</span>`; }
+}
+function pintarCuentas() {
+  const f = $("filtro").value.trim().toLowerCase();
+  const lista = cuentas.filter((c) => !f || c.titular.toLowerCase().includes(f) || c.numero.toLowerCase().includes(f) || String(c.id) === f);
+  $("listaCuentas").innerHTML = lista.length ? lista.map((c) => `
+    <tr class="click ${c.id === seleccionada ? "sel" : ""}" data-id="${c.id}">
+      <td>${c.id}</td><td>${esc(c.numero)}</td><td>${esc(c.titular)}</td><td class="num"><b>${clp(c.saldo)}</b></td><td>${badge(c.estado)}</td>
+      <td class="acciones">
+        ${c.estado === "ACTIVA" ? `<button class="sec peq" data-accion="bloquear" data-id="${c.id}">Bloquear</button>` : `<button class="sec peq" data-accion="desbloquear" data-id="${c.id}">Desbloquear</button>`}
+        <button class="peligro peq" data-accion="cerrar" data-id="${c.id}" title="Cierra la cuenta: deja de operar y sale de la lista">Cerrar</button>
+      </td></tr>`).join("") : `<tr><td colspan="6" class="vacio">No hay cuentas que coincidan.</td></tr>`;
+}
+function pintarSelectores() {
+  for (const id of ["tOrigen", "tDestino"]) {
+    const sel = $(id), antes = sel.value;
+    sel.innerHTML = cuentas.map((c) => `<option value="${c.id}">${esc(etiqueta(c))}</option>`).join("");
+    if (antes && cuentas.some((c) => String(c.id) === antes)) sel.value = antes;
+    else if (id === "tDestino" && cuentas.length > 1) sel.selectedIndex = 1;
+  }
+}
+
+async function crearCuenta() {
+  const titular = $("nTitular").value.trim();
+  const r = await api("POST", "/cuentas", { titular, saldoInicial: leerMonto($("nSaldo")) });
+  $("nRes").innerHTML = r.ok
+    ? caja("verde", "Cuenta creada correctamente", `<p>Cuenta <b>${esc(r.datos.numero)}</b> (N° ${r.datos.id}) a nombre de ${esc(r.datos.titular)}, con saldo ${clp(r.datos.saldo)}. Quedó guardada en la base de datos.</p>`)
+    : caja("rojo", "No se pudo crear la cuenta", `<p>${esc(r.status === 400 ? "Revisa los datos: " + (r.datos?.mensaje || "") : msg(r.datos, r.status))}</p>`) + tecnico(r);
+  if (r.ok) { $("nTitular").value = ""; seleccionada = r.datos.id; await cargarCuentas(); verDetalle(r.datos.id); }
+}
+
+async function cambiarEstado(id, accion) {
+  const c = cuentas.find((x) => x.id === id);
+  if (accion === "cerrar" && !confirm(`¿Cerrar la cuenta ${c.numero} de ${c.titular}?\n\nUna cuenta cerrada ya no puede enviar ni recibir dinero y deja de aparecer en la lista. Su historial se conserva en la base de datos.`)) return;
+  const r = await api("POST", `/cuentas/${id}/${accion}`);
+  const texto = { bloquear:"bloqueada: no puede enviar ni recibir dinero", desbloquear:"desbloqueada: vuelve a operar normal", cerrar:"cerrada: ya no opera y sale de la lista" }[accion];
+  $("accionRes").innerHTML = r.ok ? caja("verde", `Cuenta ${esc(c.numero)} ${texto}`) : caja("rojo", "No se pudo hacer la acción", `<p>${esc(r.datos?.mensaje || msg(r.datos, r.status))}</p>`);
+  setTimeout(() => { $("accionRes").innerHTML = ""; }, 6000);
+  await cargarCuentas();
+  if (seleccionada === id) verDetalle(id);
+}
+
+async function verDetalle(id) {
+  seleccionada = id; pintarCuentas();
+  const [rc, rt] = await Promise.all([api("GET", "/cuentas/" + id), api("GET", "/transferencias?cuentaId=" + id)]);
+  if (!rc.ok) { $("detalle").innerHTML = caja("rojo", "No se pudo consultar la cuenta", `<p>${esc(msg(rc.datos, rc.status))}</p>`); return; }
+  const c = rc.datos;
+  let html = `<div class="vacio">${esc(c.numero)} · ${esc(c.titular)}</div><div class="resumen"><span class="saldo">${clp(c.saldo)}</span>${badge(c.estado)}</div>`;
+  if (!rt.ok) html += `<p class="vacio">${esc(msg(rt.datos, rt.status))}</p>`;
+  else if (!rt.datos.length) html += `<p class="vacio">Esta cuenta no tiene transferencias.</p>`;
+  else html += `<div class="tabla" style="max-height:300px"><table><thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th><th>Estado</th></tr></thead><tbody>` +
+    rt.datos.slice(0, 30).map((t) => {
+      const sale = t.origenId === id;
+      return `<tr class="click" data-transf="${esc(t.id)}"><td>${fecha(t.creadaEn)}</td><td>${sale ? "Enviada a N° " + t.destinoId : "Recibida de N° " + t.origenId}</td>` +
+             `<td class="num">${sale ? "−" : "+"}${clp(t.monto)}</td><td>${badge(t.estado)}</td></tr>`;
+    }).join("") + `</tbody></table></div><p class="vacio" style="margin-top:6px">Haz clic en una transferencia para ver sus pasos.</p><div id="pasos"></div>`;
+  $("detalle").innerHTML = html;
+}
+
+async function lineaTiempo(id) {
+  const h = await api("GET", "/transferencias/" + id + "/historial");
+  if (!h.ok) return "";
+  return `<ul class="linea">` + h.datos.map((p) => `<li>${badge(p.estadoNuevo)} ${esc(p.motivo)}<small>${hora(p.ocurridoEn)}</small></li>`).join("") + `</ul>`;
+}
+
+// ---------------------------------------------------------------- transferir
+let ultima = null;   // { origen, destino, monto, clave }
+async function transferir(repetir) {
+  const p = repetir && ultima ? ultima : { origen:Number($("tOrigen").value), destino:Number($("tDestino").value), monto:leerMonto($("tMonto")), clave:nuevaClave() };
+  ultima = p;
+  $("tEnviar").disabled = true;
+  const r = await api("POST", "/transferencias", { origenId:p.origen, destinoId:p.destino, monto:p.monto }, { "Idempotency-Key": p.clave });
+  $("tEnviar").disabled = false; $("tRepetir").disabled = false;
+  const t = r.datos || {};
+  const nombre = (id) => { const c = cuentas.find((x) => x.id === id); return c ? `${c.numero} (${c.titular})` : "N° " + id; };
+  let html;
+  if (r.repetida) html = caja("verde", "Duplicado detectado: no se cobró de nuevo",
+    `<p>Esta solicitud ya se había recibido (misma clave de idempotencia). Se devuelve la misma transferencia ${badge(t.estado)} sin mover dinero otra vez.</p>`);
+  else if (t.estado === "COMPLETADA") html = caja("verde", "Transferencia realizada", `<p>Se transfirieron <b>${clp(t.monto)}</b> desde ${esc(nombre(p.origen))} hacia ${esc(nombre(p.destino))}.</p>`);
+  else if (t.estado === "COMPENSADA") html = caja("ambar", "No se pudo completar: el dinero fue devuelto",
+    `<p>${esc(MENSAJES[t.codigoError] || t.motivo)} Se había descontado el monto del origen, falló el abono en el destino y el sistema lo devolvió automáticamente (compensación).</p>`);
+  else if (r.status === 503) html = caja("ambar", "Servicio no disponible: transferencia en espera", `<p>${esc(msg(t, r.status))}</p>`);
+  else if (r.status === 409) html = caja("rojo", "Solicitud rechazada", `<p>${esc(msg(t, r.status))}</p>`);
+  else html = caja("rojo", "Transferencia rechazada", `<p>${esc(msg(t, r.status))} No se movió dinero.</p>`);
+  const tid = t.id || t.transferId;
+  if (tid) html = html.replace(/<\/div>$/, await lineaTiempo(tid) + "</div>");
+  $("tRes").innerHTML = html + (r.status === 503 && tid ? `<p class="vacio" id="tEspera">Revisando cada 5 segundos si el servicio volvió…</p>` : "") + tecnico(r);
+  seguimiento = r.status === 503 && tid ? String(tid) : null;
+  if (seguimiento) seguirPendiente(seguimiento, p, tecnico(r));
+  await cargarCuentas();
+  verDetalle(p.origen);
+  if (tid) { ultimaTid = String(tid); [2000, 5000, 10000].forEach((ms) => setTimeout(verAuditoria, ms)); }
+}
+
+// Una transferencia que quedo en espera (503) se completa sola cuando el servicio vuelve: se sigue hasta su estado final
+let seguimiento = null;
+async function seguirPendiente(tid, p, detalleOriginal) {
+  const inicio = Date.now();
+  while (seguimiento === tid && Date.now() - inicio < 10 * 60 * 1000) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    if (seguimiento !== tid) return;
+    const r = await api("GET", "/transferencias/" + tid);
+    const t = r.ok ? r.datos : null;
+    if (!t || !["COMPLETADA", "RECHAZADA", "COMPENSADA"].includes(t.estado)) {
+      const el = $("tEspera"); if (el) el.textContent = `Todavía en espera (${Math.round((Date.now() - inicio) / 1000)} s). Revisando cada 5 segundos si el servicio volvió…`;
+      continue;
+    }
+    const nombre = (id) => { const c = cuentas.find((x) => x.id === id); return c ? `${c.numero} (${c.titular})` : "N° " + id; };
+    let html;
+    if (t.estado === "COMPLETADA") html = caja("verde", "El servicio volvió: transferencia completada",
+      `<p>La transferencia que estaba en espera se terminó sola (job de recuperación): se transfirieron <b>${clp(t.monto)}</b> desde ${esc(nombre(p.origen))} hacia ${esc(nombre(p.destino))}.</p>`);
+    else if (t.estado === "COMPENSADA") html = caja("ambar", "El servicio volvió: el dinero fue devuelto", `<p>${esc(MENSAJES[t.codigoError] || t.motivo)} El sistema devolvió el monto al origen (compensación).</p>`);
+    else html = caja("rojo", "El servicio volvió: transferencia rechazada", `<p>${esc(MENSAJES[t.codigoError] || t.motivo)} No se movió dinero.</p>`);
+    html = html.replace(/<\/div>$/, await lineaTiempo(tid) + "</div>");
+    $("tRes").innerHTML = html + detalleOriginal.replace("Detalle técnico", "Detalle técnico de la primera respuesta");
+    seguimiento = null; ultimaTid = tid;
+    await cargarCuentas(); verDetalle(seleccionada || p.origen); verAuditoria(); revisarServicios();
+    return;
+  }
+}
+
+let ultimaTid = null;
+const EVENTO = { TransferenciaCompletada:["Completada","b-verde"], TransferenciaRechazada:["Rechazada","b-rojo"], TransferenciaCompensada:["Compensada (dinero devuelto)","b-ambar"] };
+async function verAuditoria() {
+  const r = await api("GET", "/auditoria/eventos");
+  if (!r.ok) { $("auditoria").innerHTML = `<span class="vacio">${esc(msg(r.datos, r.status))}</span>`; return; }
+  const visibles = new Set(cuentas.map((c) => c.id));
+  const num = (id) => { const c = cuentas.find((x) => x.id === id); return c ? `${c.numero} (${c.titular})` : "N° " + id; };
+  const lista = r.datos.filter((e) => visibles.has(e.payload?.origenId) && visibles.has(e.payload?.destinoId)).slice(0, 30);
+  if (!lista.length) { $("auditoria").innerHTML = `<span class="vacio">Aún no hay eventos de estas cuentas. Haz una transferencia y aparecerá aquí en unos segundos.</span>`; return; }
+  $("auditoria").innerHTML = `<div class="tabla" style="max-height:360px"><table><thead><tr><th>Recibido</th><th>Evento</th><th>Desde</th><th>Hacia</th><th class="num">Monto</th><th class="num">Veces recibido</th></tr></thead><tbody>` +
+    lista.map((e) => { const [txt, cls] = EVENTO[e.tipo] || [e.tipo, "b-gris"]; const p = e.payload || {};
+      return `<tr class="${String(e.transferId) === ultimaTid ? "nuevo" : ""}" title="${esc(p.motivo || "")}"><td>${fecha(e.recibidoEn)}</td><td><span class="badge ${cls}">${esc(txt)}</span></td>` +
+             `<td>${esc(num(p.origenId))}</td><td>${esc(num(p.destinoId))}</td><td class="num">${p.monto != null ? clp(p.monto) : ""}</td><td class="num">${esc(e.vecesRecibido)}</td></tr>`; }).join("") +
+    `</tbody></table></div><p class="vacio" style="margin-top:6px">"Veces recibido": cuántas veces llegó el mismo evento desde la cola. Si llega repetido, la auditoría lo guarda una sola vez.</p>`;
+}
+
+// ---------------------------------------------------------------- eventos
+$("nCrear").onclick = crearCuenta;
+$("recargar").onclick = cargarCuentas;
+$("filtro").oninput = pintarCuentas;
+$("tEnviar").onclick = () => transferir(false);
+$("tRepetir").onclick = () => transferir(true);
+$("listaCuentas").onclick = (e) => {
+  const b = e.target.closest("button[data-accion]");
+  if (b) { e.stopPropagation(); cambiarEstado(Number(b.dataset.id), b.dataset.accion); return; }
+  const tr = e.target.closest("tr[data-id]"); if (tr) verDetalle(Number(tr.dataset.id));
+};
+$("detalle").onclick = async (e) => {
+  const tr = e.target.closest("tr[data-transf]"); if (!tr) return;
+  $("pasos").innerHTML = caja("gris", "Pasos de la transferencia " + esc(tr.dataset.transf.slice(0, 8)) + "…", await lineaTiempo(tr.dataset.transf));
+};
+
+cargarCuentas().then(verAuditoria); revisarServicios();
+setInterval(revisarServicios, 10000);
+setInterval(verAuditoria, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Secretos y credenciales: NUNCA al repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+.aws/
+credentials
+*.tfstate*
+# Evidencias locales con IPs/ARNs se suben a S3, no al repo
+evidencias/
+# Java / IDE
+target/
+build/
+.gradle/
+*.class
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
