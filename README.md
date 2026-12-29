@@ -44,9 +44,9 @@ Mi rol fue Cloud Security Engineer y además trabajé en el desarrollo y el desp
 
 En la demo: una transferencia exitosa, una que se devuelve porque la cuenta de destino está bloqueada, y una que queda en espera cuando se cae un servicio y se completa sola al volver.
 
-![Demo: transferencia exitosa, compensación y recuperación de un servicio](docs/img/demo.gif)
+[![Demo: transferencia exitosa, compensación y recuperación de un servicio](docs/img/demo.gif)](docs/demo.mp4)
 
-*Grabada en local con Docker Compose, con el mismo código que se desplegó en AWS. Está acelerada al doble.*
+*Resumen acelerado al doble. [Ver la demo completa con los 11 casos](docs/demo.mp4) (2:29, sin sonido). Grabada en local con Docker Compose, con el mismo código que se desplegó en AWS.*
 
 ## Resultados
 
